@@ -457,8 +457,7 @@ def _print_snapshot_status(
 
 
 def _print_expired_message(finish_at: Optional[datetime], mem_sec: Optional[int]):
-    print("Expired")
-    print(_select_expired_message(finish_at, mem_sec))
+    print(f"Expired. {_select_expired_message(finish_at, mem_sec)}")
 
 
 def _should_use_ansi(args) -> bool:
