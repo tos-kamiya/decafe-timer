@@ -46,8 +46,9 @@ decafe-timer --layout one-line        # use the single-line ASCII layout (tempor
 decafe-timer --layout graph-only      # snapshot with the ASCII bar only (temporary)
 decafe-timer --one-line               # legacy alias for --layout one-line (temporary)
 decafe-timer --graph-only             # legacy alias for --layout graph-only (temporary)
-decafe-timer --bar-style blocks        # use the classic block bar (temporary)
-decafe-timer --bar-style counting-rod  # use the counting rod bar (temporary)
+decafe-timer --bar-style blocks        # save and use the classic block bar
+decafe-timer --bar-style counting-rod  # save and use the counting rod bar
+decafe-timer --bar-style random        # pick one style now and save that result
 decafe-timer --color=always    # force ANSI colors on
 decafe-timer --color=never     # force ANSI colors off
 decafe-timer --version         # show the current version
@@ -70,7 +71,9 @@ decafe-timer config --graph-only             # legacy layout setter (saves defau
 - If the timer is expired, `intake` starts a new timer from now.
 - `mem` defaults to 3h when not yet set.
 - The default bar style is `greek-cross`.
-- `--bar-style` and `--layout` are temporary unless used with `config`.
+- `--bar-style` is saved immediately and becomes the default for later runs.
+- `--bar-style random` picks one concrete style immediately and saves that result.
+- `--layout` remains temporary unless used with `config`.
 - When the remaining time exceeds the bar scale, a `>>` suffix is shown at the end of the bar.
 - `decafe-timer` shows status without changing state; `decafe-timer 45m` is invalid.
 - `clear` is the supported way to remove the current timer. `0` is mentioned in the CLI help text but is not currently accepted by the parser.

@@ -140,3 +140,8 @@ def test_config_run_conflict():
     request, error = _request_from(["run", "config"])
     assert error is not None
     assert "Cannot combine run, intake, mem, config, and clear." in error
+
+
+def test_bar_style_random_is_accepted():
+    args = parse_cli_args(["--bar-style", "random"])
+    assert args.bar_style == "random"

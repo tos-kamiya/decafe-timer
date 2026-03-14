@@ -46,8 +46,9 @@ decafe-timer --layout one-line        # ASCII 1 行表示を使う（一時的�
 decafe-timer --layout graph-only      # ASCII バーのみのスナップショットを表示（一時的）
 decafe-timer --one-line               # --layout one-line の旧エイリアス（一時的）
 decafe-timer --graph-only             # --layout graph-only の旧エイリアス（一時的）
-decafe-timer --bar-style blocks        # 以前のブロック表示を使う（一時的）
-decafe-timer --bar-style counting-rod  # Counting Rod Numerals のバーを使う（一時的）
+decafe-timer --bar-style blocks        # 既定のバー表示として blocks を保存して使う
+decafe-timer --bar-style counting-rod  # 既定のバー表示として counting-rod を保存して使う
+decafe-timer --bar-style random        # その場で 1 つ選び、その結果を保存する
 decafe-timer --color=always    # TTY 以外でも ANSI を強制
 decafe-timer --color=never     # ANSI を無効化する
 decafe-timer --version         # バージョンを表示
@@ -71,7 +72,9 @@ decafe-timer config --graph-only             # 旧レイアウト設定（保存
 - `mem` が未設定の場合は 3h を使います。
 - 既定のバー表示は `greek-cross` です。
 - `config --bar-style` と `config --layout` は既定値として保存されます。
-- `--bar-style` / `--layout` / `--one-line` / `--graph-only` は一時的に反映されます。
+- `--bar-style` は即時に保存され、次回以降の既定値になります。
+- `--bar-style random` はその場で 1 つ具体的なスタイルを選び、その結果を保存します。
+- `--layout` / `--one-line` / `--graph-only` は一時的に反映されます。
 - 残量がバーの基準より長い場合は、末尾に `>>` が表示されます。
 - `decafe-timer` は状態表示のみ。`decafe-timer 45m` はエラーです。
 - タイマー削除は `clear` を使います。CLI ヘルプには `0` も書かれていますが、現在のパーサーでは受け付けません。

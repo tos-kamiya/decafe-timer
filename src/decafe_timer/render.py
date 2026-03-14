@@ -10,6 +10,11 @@ ANSI_ESCAPE_PATTERN = re.compile(r"\x1b\[[0-9;]*m")
 BAR_STYLE_BLOCKS = "blocks"
 BAR_STYLE_GREEK_CROSS = "greek-cross"
 BAR_STYLE_COUNTING_ROD = "counting-rod"
+BAR_STYLE_BRAILLE = "braille"
+BAR_STYLE_SHADE = "shade"
+BAR_STYLE_DOT_METER = "dot-meter"
+BAR_STYLE_WAVE = "wave"
+BAR_STYLE_RANDOM = "random"
 BAR_FILLED_CHAR = "\U0001d15b"  # black vertical rectangle
 BAR_EMPTY_CHAR = "\U0001d15a"  # white vertical rectangle
 BAR_OVERFLOW_SUFFIX = ">>"
@@ -45,6 +50,52 @@ COUNTING_ROD_LEVELS = [
 ]
 COUNTING_ROD_EMPTY_CHAR = COUNTING_ROD_LEVELS[0]
 COUNTING_ROD_FULL_CHAR = COUNTING_ROD_LEVELS[-1]
+
+# Braille-inspired levels from sparse to dense.
+BRAILLE_LEVELS = [
+    "\u2800",
+    "\u2840",
+    "\u2844",
+    "\u28c4",
+    "\u28e4",
+    "\u28f4",
+    "\u28f6",
+    "\u28ff",
+]
+BRAILLE_EMPTY_CHAR = BRAILLE_LEVELS[0]
+BRAILLE_FULL_CHAR = BRAILLE_LEVELS[-1]
+
+# Shade blocks from light to full.
+SHADE_LEVELS = [
+    "\u2591",
+    "\u2592",
+    "\u2593",
+    "\u2588",
+]
+SHADE_EMPTY_CHAR = SHADE_LEVELS[0]
+SHADE_FULL_CHAR = SHADE_LEVELS[-1]
+
+# ASCII-friendly density steps.
+DOT_METER_LEVELS = [
+    ".",
+    ":",
+    "o",
+    "O",
+    "@",
+]
+DOT_METER_EMPTY_CHAR = DOT_METER_LEVELS[0]
+DOT_METER_FULL_CHAR = DOT_METER_LEVELS[-1]
+
+# Wave-like progression from calm to dense.
+WAVE_LEVELS = [
+    "~",
+    "\u223f",
+    "\u2248",
+    "\u224b",
+    "\u2261",
+]
+WAVE_EMPTY_CHAR = WAVE_LEVELS[0]
+WAVE_FULL_CHAR = WAVE_LEVELS[-1]
 
 
 @dataclass(frozen=True)
@@ -172,6 +223,60 @@ def _render_counting_rod_bar(
     return _render_ansi_spaced(pieces, ansi=ansi)
 
 
+def _render_braille_bar(segments: int, ratio: float, *, ansi: dict[str, str]) -> str:
+    full_blocks, remainder, empty_blocks = _compute_level_segments(
+        BRAILLE_LEVELS, segments, ratio
+    )
+    filled_style = _bar_color_for_ratio(ratio, ansi=ansi)
+    pieces = []
+    pieces.extend([(BRAILLE_FULL_CHAR, filled_style)] * full_blocks)
+    if remainder:
+        pieces.append((BRAILLE_LEVELS[remainder], filled_style))
+    pieces.extend([(BRAILLE_EMPTY_CHAR, ansi["dim"])] * empty_blocks)
+    return _render_ansi_spaced(pieces, ansi=ansi)
+
+
+def _render_shade_bar(segments: int, ratio: float, *, ansi: dict[str, str]) -> str:
+    full_blocks, remainder, empty_blocks = _compute_level_segments(
+        SHADE_LEVELS, segments, ratio
+    )
+    filled_style = _bar_color_for_ratio(ratio, ansi=ansi)
+    pieces = []
+    pieces.extend([(SHADE_FULL_CHAR, filled_style)] * full_blocks)
+    if remainder:
+        pieces.append((SHADE_LEVELS[remainder], filled_style))
+    pieces.extend([(SHADE_EMPTY_CHAR, ansi["dim"])] * empty_blocks)
+    return _render_ansi_spaced(pieces, ansi=ansi)
+
+
+def _render_dot_meter_bar(
+    segments: int, ratio: float, *, ansi: dict[str, str]
+) -> str:
+    full_blocks, remainder, empty_blocks = _compute_level_segments(
+        DOT_METER_LEVELS, segments, ratio
+    )
+    filled_style = _bar_color_for_ratio(ratio, ansi=ansi)
+    pieces = []
+    pieces.extend([(DOT_METER_FULL_CHAR, filled_style)] * full_blocks)
+    if remainder:
+        pieces.append((DOT_METER_LEVELS[remainder], filled_style))
+    pieces.extend([(DOT_METER_EMPTY_CHAR, ansi["dim"])] * empty_blocks)
+    return _render_ansi_spaced(pieces, ansi=ansi)
+
+
+def _render_wave_bar(segments: int, ratio: float, *, ansi: dict[str, str]) -> str:
+    full_blocks, remainder, empty_blocks = _compute_level_segments(
+        WAVE_LEVELS, segments, ratio
+    )
+    filled_style = _bar_color_for_ratio(ratio, ansi=ansi)
+    pieces = []
+    pieces.extend([(WAVE_FULL_CHAR, filled_style)] * full_blocks)
+    if remainder:
+        pieces.append((WAVE_LEVELS[remainder], filled_style))
+    pieces.extend([(WAVE_EMPTY_CHAR, ansi["dim"])] * empty_blocks)
+    return _render_ansi_spaced(pieces, ansi=ansi)
+
+
 def _render_blocks_bar(segments: int, ratio: float, *, ansi: dict[str, str]) -> str:
     ratio = max(0.0, min(ratio, 1.0))
     filled_segments = int(ratio * segments + 0.5)
@@ -196,6 +301,34 @@ def _render_greek_cross(ratio: float, is_overflow: bool, ansi: dict[str, str]) -
 
 def _render_counting_rod(ratio: float, is_overflow: bool, ansi: dict[str, str]) -> str:
     bar = _render_counting_rod_bar(BAR_CHAR_WIDTH, ratio, ansi=ansi)
+    if is_overflow:
+        bar += BAR_OVERFLOW_SUFFIX
+    return bar
+
+
+def _render_braille(ratio: float, is_overflow: bool, ansi: dict[str, str]) -> str:
+    bar = _render_braille_bar(BAR_CHAR_WIDTH, ratio, ansi=ansi)
+    if is_overflow:
+        bar += BAR_OVERFLOW_SUFFIX
+    return bar
+
+
+def _render_shade(ratio: float, is_overflow: bool, ansi: dict[str, str]) -> str:
+    bar = _render_shade_bar(BAR_CHAR_WIDTH, ratio, ansi=ansi)
+    if is_overflow:
+        bar += BAR_OVERFLOW_SUFFIX
+    return bar
+
+
+def _render_dot_meter(ratio: float, is_overflow: bool, ansi: dict[str, str]) -> str:
+    bar = _render_dot_meter_bar(BAR_CHAR_WIDTH, ratio, ansi=ansi)
+    if is_overflow:
+        bar += BAR_OVERFLOW_SUFFIX
+    return bar
+
+
+def _render_wave(ratio: float, is_overflow: bool, ansi: dict[str, str]) -> str:
+    bar = _render_wave_bar(BAR_CHAR_WIDTH, ratio, ansi=ansi)
     if is_overflow:
         bar += BAR_OVERFLOW_SUFFIX
     return bar
@@ -233,4 +366,8 @@ BAR_STYLES = {
     BAR_STYLE_GREEK_CROSS: BarStyle(BAR_STYLE_GREEK_CROSS, _render_greek_cross),
     BAR_STYLE_COUNTING_ROD: BarStyle(BAR_STYLE_COUNTING_ROD, _render_counting_rod),
     BAR_STYLE_BLOCKS: BarStyle(BAR_STYLE_BLOCKS, _render_blocks),
+    BAR_STYLE_BRAILLE: BarStyle(BAR_STYLE_BRAILLE, _render_braille),
+    BAR_STYLE_SHADE: BarStyle(BAR_STYLE_SHADE, _render_shade),
+    BAR_STYLE_DOT_METER: BarStyle(BAR_STYLE_DOT_METER, _render_dot_meter),
+    BAR_STYLE_WAVE: BarStyle(BAR_STYLE_WAVE, _render_wave),
 }

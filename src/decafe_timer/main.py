@@ -13,9 +13,14 @@ from .duration import (
     parse_simple_duration,
 )
 from .render import (
+    BAR_STYLE_BRAILLE,
     BAR_STYLE_BLOCKS,
     BAR_STYLE_COUNTING_ROD,
     BAR_STYLE_GREEK_CROSS,
+    BAR_STYLE_DOT_METER,
+    BAR_STYLE_RANDOM,
+    BAR_STYLE_SHADE,
+    BAR_STYLE_WAVE,
     format_remaining,
     render_live_line,
     render_snapshot_line,
@@ -66,6 +71,14 @@ BAR_STYLE_CHOICES = (
     BAR_STYLE_GREEK_CROSS,
     BAR_STYLE_COUNTING_ROD,
     BAR_STYLE_BLOCKS,
+    BAR_STYLE_BRAILLE,
+    BAR_STYLE_SHADE,
+    BAR_STYLE_DOT_METER,
+    BAR_STYLE_WAVE,
+    BAR_STYLE_RANDOM,
+)
+BAR_STYLE_RENDER_CHOICES = tuple(
+    choice for choice in BAR_STYLE_CHOICES if choice != BAR_STYLE_RANDOM
 )
 
 
@@ -260,6 +273,12 @@ def load_mem_sec() -> int:
 def load_bar_style() -> str:
     data = _read_state_payload()
     return _resolve_bar_style(data) or DEFAULT_BAR_STYLE
+
+
+def _resolve_bar_style_for_render(bar_style: str) -> str:
+    if bar_style == BAR_STYLE_RANDOM:
+        return random.choice(BAR_STYLE_RENDER_CHOICES)
+    return bar_style
 
 
 def load_render_flags() -> tuple[bool, bool]:
@@ -470,7 +489,21 @@ def _should_use_ansi(args) -> bool:
 
 
 def _resolve_effective_bar_style(args) -> str:
-    return args.bar_style or load_bar_style()
+    return _resolve_bar_style_for_render(args.bar_style or load_bar_style())
+
+
+def _persist_bar_style_if_requested(args):
+    if args.bar_style is None:
+        return
+    saved_one_line, saved_graph_only = load_render_flags()
+    next_bar_style = _resolve_bar_style_for_render(args.bar_style)
+    save_render_config(
+        bar_style=next_bar_style,
+        one_line=saved_one_line,
+        graph_only=saved_graph_only,
+        mem_sec=load_mem_sec(),
+    )
+    args.bar_style = next_bar_style
 
 
 def _resolve_effective_render_flags(args) -> tuple[bool, bool]:
@@ -490,12 +523,14 @@ def _resolve_effective_render_flags(args) -> tuple[bool, bool]:
 # ------------------------------
 def main(argv=None):
     args = parse_cli_args(argv)
-    effective_bar_style = _resolve_effective_bar_style(args)
-    effective_one_line, effective_graph_only = _resolve_effective_render_flags(args)
     request, error = normalize_cli_request(args)
     if error:
         print(error)
         return
+    if not request.config:
+        _persist_bar_style_if_requested(args)
+    effective_bar_style = _resolve_effective_bar_style(args)
+    effective_one_line, effective_graph_only = _resolve_effective_render_flags(args)
     args.run = request.run
     resolved = _resolve_timer_state(
         args,

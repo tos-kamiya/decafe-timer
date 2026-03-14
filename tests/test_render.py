@@ -88,3 +88,25 @@ def test_bar_color_for_ratio_thresholds():
     assert render._bar_color_for_ratio(0.2, ansi=ansi) == render.ANSI_YELLOW
     assert render._bar_color_for_ratio(0.1, ansi=ansi) == render.ANSI_GREEN
     assert render._bar_color_for_ratio(0.01, ansi=ansi) == render.ANSI_BLUE
+
+
+def test_new_bar_styles_render_expected_width():
+    for style in (
+        render.BAR_STYLE_BRAILLE,
+        render.BAR_STYLE_SHADE,
+        render.BAR_STYLE_DOT_METER,
+        render.BAR_STYLE_WAVE,
+    ):
+        bar = render.render_snapshot_line(50, 100, graph_only=True, bar_style=style)
+        assert render.visible_length(bar) == render.BAR_CHAR_WIDTH * 2 - 1
+
+
+def test_new_bar_styles_support_overflow_suffix():
+    for style in (
+        render.BAR_STYLE_BRAILLE,
+        render.BAR_STYLE_SHADE,
+        render.BAR_STYLE_DOT_METER,
+        render.BAR_STYLE_WAVE,
+    ):
+        bar = render.render_snapshot_line(120, 100, graph_only=True, bar_style=style)
+        assert bar.endswith(render.BAR_OVERFLOW_SUFFIX)

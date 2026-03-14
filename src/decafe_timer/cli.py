@@ -59,9 +59,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
             "greek-cross",
             "counting-rod",
             "blocks",
+            "braille",
+            "shade",
+            "dot-meter",
+            "wave",
+            "random",
         ),
         default=None,
-        help="Pick the ASCII bar style (default: stored setting or greek-cross).",
+        help="Pick the bar style (default: stored setting or greek-cross).",
     )
     parser.add_argument(
         "--color",
