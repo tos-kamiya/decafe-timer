@@ -3,7 +3,7 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/decafe-timer.svg)](https://pypi.org/project/decafe-timer)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/decafe-timer.svg)](https://pypi.org/project/decafe-timer)
 
-A lightweight CLI timer for caffeine clearance and intake tracking.
+A lightweight CLI tracker for caffeine clearance and intake.
 It was created for people who want to pace caffeine and avoid overuse.
 
 Note: The command structure changed significantly in 0.9.0.
@@ -69,9 +69,11 @@ decafe-timer config --graph-only             # legacy layout setter (saves defau
 - `intake` extends the remaining time without changing the bar scale.
 - If the timer is expired, `intake` starts a new timer from now.
 - `mem` defaults to 3h when not yet set.
+- The default bar style is `greek-cross`.
 - `--bar-style` and `--layout` are temporary unless used with `config`.
 - When the remaining time exceeds the bar scale, a `>>` suffix is shown at the end of the bar.
 - `decafe-timer` shows status without changing state; `decafe-timer 45m` is invalid.
+- `clear` is the supported way to remove the current timer. `0` is mentioned in the CLI help text but is not currently accepted by the parser.
 
 ## License
 

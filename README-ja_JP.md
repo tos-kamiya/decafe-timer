@@ -3,7 +3,7 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/decafe-timer.svg)](https://pypi.org/project/decafe-timer)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/decafe-timer.svg)](https://pypi.org/project/decafe-timer)
 
-体内のカフェインが抜けるまでの時間を管理する、軽量なCLIタイマーです。
+体内のカフェイン残量の推移を管理する、軽量なCLIツールです。
 カフェインを摂りすぎていないか気になる方のために作りました。
 
 ※ 0.9.0 でコマンド体系が大幅に変更されています。
@@ -69,10 +69,12 @@ decafe-timer config --graph-only             # 旧レイアウト設定（保存
 - `intake` は残量だけを増やし、バーの基準長は変えません。
 - 期限切れ後の `intake` は新規開始になります。
 - `mem` が未設定の場合は 3h を使います。
+- 既定のバー表示は `greek-cross` です。
 - `config --bar-style` と `config --layout` は既定値として保存されます。
 - `--bar-style` / `--layout` / `--one-line` / `--graph-only` は一時的に反映されます。
 - 残量がバーの基準より長い場合は、末尾に `>>` が表示されます。
 - `decafe-timer` は状態表示のみ。`decafe-timer 45m` はエラーです。
+- タイマー削除は `clear` を使います。CLI ヘルプには `0` も書かれていますが、現在のパーサーでは受け付けません。
 
 ## ライセンス
 
